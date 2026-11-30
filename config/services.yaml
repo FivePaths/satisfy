@@ -29,6 +29,13 @@ parameters:
     gitea.auto_add_repo_type: false
     devops.secret: '%env(DEVOPS_SECRET)%'
     bitbucket.secret: '%env(BITBUCKET_SECRET)%'
+    satisfy.oidc.issuer: '%env(SATISFY_OIDC_ISSUER)%'
+    satisfy.oidc.audience: '%env(SATISFY_OIDC_AUDIENCE)%'
+    satisfy.oidc.client_id: '%env(SATISFY_OIDC_CLIENT_ID)%'
+    satisfy.oidc.client_secret: '%env(SATISFY_OIDC_CLIENT_SECRET)%'
+    satisfy.oidc.read_scope: '%env(SATISFY_OIDC_READ_SCOPE)%'
+    satisfy.oidc.write_scope: '%env(SATISFY_OIDC_WRITE_SCOPE)%'
+    satisfy.oidc.label: '%env(SATISFY_OIDC_LABEL)%'
 
 services:
     # default configuration for services in *this* file
@@ -158,6 +165,13 @@ services:
             $root: "%kernel.project_dir%"
             $satisFilename: "%satis_filename%"
             $composerHome: "%composer.home%"
+
+    # Public so that a test can replace it with a MockHttpClient.
+    satisfy.oidc.http_client:
+        class: Symfony\Contracts\HttpClient\HttpClientInterface
+        factory: [ Symfony\Component\HttpClient\HttpClient, create ]
+        arguments: [ { timeout: 5 } ]
+        public: true
 
     Playbloom\Webhook\DevOpsWebhook:
         autowire: true

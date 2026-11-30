@@ -53,6 +53,12 @@ final class Access
             'tool' => $tool,
             'change' => $change,
         ], \JSON_UNESCAPED_SLASHES) . "\n";
-        @file_put_contents($this->tokens->getDir() . '/audit.jsonl', $line, \FILE_APPEND | \LOCK_EX);
+        // The directory exists once a token is issued; with only the OpenID
+        // Connect provider's tokens, none may have been.
+        $dir = $this->tokens->getDir();
+        if (!is_dir($dir)) {
+            @mkdir($dir, 0775, true);
+        }
+        @file_put_contents($dir . '/audit.jsonl', $line, \FILE_APPEND | \LOCK_EX);
     }
 }

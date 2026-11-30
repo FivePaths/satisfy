@@ -56,7 +56,9 @@
         "symfony/ai-agent": "^1.0@beta",
         "symfony/ai-platform": "^1.0@beta",
         "symfony/ai-store": "^1.0@beta",
-        "symfony/ai-generic-platform": "^1.0@beta"
+        "symfony/ai-generic-platform": "^1.0@beta",
+        "web-token/jwt-library": "^4.0",
+        "symfony/http-client": "7.4.*"
     },
     "require-dev": {
         "mikey179/vfsstream": "^1.6",

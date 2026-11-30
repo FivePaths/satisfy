@@ -25,6 +25,8 @@ A token is shown once when it is issued; only its SHA-256 hash is kept, in `toke
 
 Issuing tokens, granting packages and approving requests in `authz` stay in the admin UI: no tool does them.
 
+With `SATISFY_OIDC_ISSUER` set, the endpoint also accepts that OpenID Connect provider's access tokens for Satisfy: its read scope reads and its write scope writes, and the audit log names the person. A refused request's `401` names the endpoint's RFC 9728 document, at `/.well-known/oauth-protected-resource/admin/mcp`, from which an MCP client finds the provider and asks it for a token. See [docs/oidc.md](../../docs/oidc.md).
+
 ## Tools
 
 | Tool | Scope | What it does |
