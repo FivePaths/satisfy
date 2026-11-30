@@ -9,14 +9,23 @@ security:
         users_in_memory:
             memory:
                 users: "%admin.users%"
+        # People signed in through SATISFY_OIDC_ISSUER, kept while it still lets them write.
+        oidc_admins:
+            id: Playbloom\Security\Oidc\OidcUserProvider
+        admins:
+            chain:
+                providers: [users_in_memory, oidc_admins]
     firewalls:
         dev:
             pattern: ^/(_(profiler|wdt)|css|images|js)/
             security: false
         main:
             lazy: true
-            provider: users_in_memory
+            provider: admins
 
+            # /login/oidc/callback, when SATISFY_OIDC_CLIENT_ID and _SECRET are set.
+            custom_authenticators:
+                - Playbloom\Security\Oidc\OidcAuthenticator
             form_login:
                 login_path: login
                 check_path: login

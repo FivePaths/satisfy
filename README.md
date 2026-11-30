@@ -55,7 +55,7 @@ By default, `satis.json` is expected at the project root. Set `SATIS_CONFIG`, or
 ### Application configuration
 
 * Customize `config/parameters.yml` to your needs. Its values override the defaults in `config/services.yaml`.
-* `.env` names the environment variables: paths, the build queue and timeout, the webhook secrets, `TRUSTED_PROXIES` and `SATISFY_PLUGINS`. Override them in `.env.local` or in the environment.
+* `.env` names the environment variables: paths, the build queue and timeout, the webhook secrets, `TRUSTED_PROXIES`, `SATISFY_PLUGINS` and the OpenID Connect provider (`SATISFY_OIDC_*`). Override them in `.env.local` or in the environment.
 
 ### Security
 
@@ -69,6 +69,8 @@ admin.users:
 ```
 
 A plaintext password, as 3.x used, still signs in but logs a warning. Five failed sign-ins in a minute for one username from one address refuse further attempts until the minute is up.
+
+People can also sign in through an OpenID Connect provider, as admins, if it grants them Satisfy's write scope; the `mcp` plugin then accepts the provider's access tokens too. Set `SATISFY_OIDC_ISSUER` and the variables beside it in `.env`; see [docs/oidc.md](docs/oidc.md).
 
 ## Run Satisfy
 

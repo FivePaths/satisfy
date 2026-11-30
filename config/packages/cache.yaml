@@ -15,5 +15,15 @@ framework:
         #app: cache.adapter.apcu
 
         # Namespaced pools use the above "app" backend by default
-        #pools:
-            #my.dedicated.cache: null
+        pools:
+            # The OpenID Connect provider's discovery document and key set.
+            cache.satisfy_oidc: null
+
+# Each test signs with a key of its own.
+when@test: &oidc_cache_in_memory
+    framework:
+        cache:
+            pools:
+                cache.satisfy_oidc:
+                    adapter: cache.adapter.array
+when@testsecure: *oidc_cache_in_memory
