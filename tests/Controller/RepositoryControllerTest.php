@@ -126,4 +126,44 @@ class RepositoryControllerTest extends WebTestCase
         $this->assertEquals(302, $response->getStatusCode());
         $this->assertSame([], json_decode($configHandle->getContent())->repositories);
     }
+
+    /**
+     * The view page lists each package the last build published from the
+     * repository's URL, with its versions.
+     */
+    public function testViewListsTheVersionsBuiltFromTheRepository(): void
+    {
+        $url = 'git@github.com:acme/app.git';
+        $output = sys_get_temp_dir() . '/satisfy-view-' . bin2hex(random_bytes(4));
+        mkdir($output . '/p2/acme', 0777, true);
+        file_put_contents($output . '/packages.json', (string) json_encode(['packages' => [], 'available-packages' => ['acme/app', 'acme/other']]));
+        file_put_contents($output . '/p2/acme/app.json', (string) json_encode(['minified' => 'composer/2.0', 'packages' => ['acme/app' => [
+            ['name' => 'acme/app', 'version' => '1.1.0', 'time' => '2026-11-02T10:00:00+00:00', 'source' => ['type' => 'git', 'url' => $url, 'reference' => 'bbbbbbbbbbbbbbbb']],
+            ['version' => '1.0.0', 'source' => ['type' => 'git', 'url' => $url, 'reference' => 'aaaaaaaaaaaaaaaa']],
+        ]]]));
+        file_put_contents($output . '/p2/acme/other.json', (string) json_encode(['packages' => ['acme/other' => [
+            ['name' => 'acme/other', 'version' => '2.0.0', 'source' => ['type' => 'git', 'url' => 'git@github.com:acme/other.git', 'reference' => 'c']],
+        ]]]));
+        $this->vfsRoot->addChild((new vfsStreamFile('satis.json'))->setContent((string) json_encode([
+            'name' => 'acme/satis', 'homepage' => 'https://packages.acme.test', 'output-dir' => $output,
+            'repositories' => [['type' => 'vcs', 'url' => $url]],
+        ])));
+
+        try {
+            $client = self::createClient();
+            $crawler = $client->request('GET', '/admin');
+            $this->assertSame('/admin/view/' . md5($url), $crawler->filter('#repository-rows a.url')->attr('href'));
+
+            $crawler = $client->request('GET', '/admin/view/' . md5($url));
+            $this->assertResponseIsSuccessful();
+            $this->assertSame(['acme/app'], $crawler->filter('section h2')->each(static fn ($h): string => $h->text()));
+            $this->assertSame(['1.1.0', '1.0.0'], $crawler->filter('tbody tr td:first-child')->each(static fn ($td): string => $td->text()));
+            $this->assertStringContainsString('2026-11-02', $crawler->filter('tbody tr')->first()->text());
+
+            $client->request('GET', '/admin/view/' . md5('git@github.com:acme/none.git'));
+            $this->assertResponseRedirects('/admin');
+        } finally {
+            (new \Symfony\Component\Filesystem\Filesystem())->remove($output);
+        }
+    }
 }

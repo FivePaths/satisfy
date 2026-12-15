@@ -6,7 +6,7 @@ use Mcp\Capability\Attribute\McpTool;
 use Mcp\Capability\Attribute\Schema;
 use Mcp\Schema\ToolAnnotations;
 use Playbloom\Plugin\Mcp\Access;
-use Playbloom\Plugin\Mcp\Catalogue;
+use Playbloom\Service\Catalogue;
 use Playbloom\Plugin\Mcp\RemovalGuard;
 use Playbloom\Plugin\Mcp\RepositoryFinder;
 use Playbloom\Service\LogRedactor;

@@ -6,7 +6,7 @@ use Mcp\Capability\Attribute\McpTool;
 use Mcp\Capability\Attribute\Schema;
 use Mcp\Exception\ToolCallException;
 use Mcp\Schema\ToolAnnotations;
-use Playbloom\Plugin\Mcp\Catalogue;
+use Playbloom\Service\Catalogue;
 use Playbloom\Service\LogRedactor;
 
 /**

@@ -1,0 +1,60 @@
+{% extends "base.html.twig" %}
+
+{% block title %}{{ repository.url }}{% endblock %}
+
+{% block content %}
+  <div class="page-head">
+    <div>
+      <p class="crumbs"><a href="{{ path('repository') }}">Repositories</a> /</p>
+      <h1>Repository</h1>
+      <span class="object-id">{{ repository.url }}</span>
+      <p class="lead">
+        {% if builtAt %}
+          What the last build, on {{ builtAt|date('Y-m-d H:i T') }}, published from this repository.
+        {% else %}
+          Nothing has been built yet. Queue a build to publish this repository’s packages.
+        {% endif %}
+      </p>
+    </div>
+    <div class="actions">
+      <a class="btn" href="{{ path('repository_edit', {'repository': repository.id}) }}">Edit repository</a>
+    </div>
+  </div>
+
+  {% if builtAt and packages is empty %}
+    <div class="empty">
+      <h2>No packages from this repository</h2>
+      <p>No version in the last build has this URL as its source. The repository may not have been built since it was added, its build may have failed, or Satis may have recorded a different source URL for it.</p>
+      <div class="actions">
+        <a class="btn" href="{{ path('satis_build') }}">Build log</a>
+      </div>
+    </div>
+  {% endif %}
+
+  {% for name, versions in packages %}
+    <section class="section" aria-labelledby="package-{{ loop.index }}">
+      <h2 id="package-{{ loop.index }}" class="mono">{{ name }}</h2>
+      <p class="section-lead">{{ versions|length }} {{ versions|length == 1 ? 'version' : 'versions' }}</p>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th scope="col">Version</th>
+              <th scope="col">Released</th>
+              <th scope="col" class="col-hide-sm">Reference</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for version in versions %}
+              <tr>
+                <td class="mono">{{ version.version ?? '' }}</td>
+                <td class="col-meta">{{ version.time is defined and version.time ? version.time|date('Y-m-d') : '' }}</td>
+                <td class="col-meta col-hide-sm">{{ (version.source.reference ?? version.dist.reference ?? '')|slice(0, 10) }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  {% endfor %}
+{% endblock %}
