@@ -8,6 +8,7 @@ use Playbloom\Form\Type\RepositoryType;
 use Playbloom\Model\Repository;
 use Playbloom\Queue\BuildQueue;
 use Playbloom\Runner\SatisBuildRunner;
+use Playbloom\Service\Catalogue;
 use Playbloom\Service\LockProcessor;
 use Playbloom\Service\Manager;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
@@ -107,6 +108,30 @@ class RepositoryController extends AbstractProtectedController
         }
 
         return $this->render('views/upload.html.twig', ['form' => $form->createView()]);
+    }
+
+    /**
+     * The packages the last build published from this repository, and their versions.
+     */
+    #[Route('/admin/view/{repository}', name: 'repository_view', requirements: ['repository' => '[a-zA-Z0-9_-]+'], methods: ['GET'])]
+    public function viewAction(Request $request, Catalogue $catalogue): Response
+    {
+        $this->checkAccess();
+        $repository = $this->manager->findOneRepository($request->attributes->get('repository'));
+        if (!$repository) {
+            return $this->redirectToRoute('repository');
+        }
+
+        $packages = [];
+        foreach ($catalogue->packagesFrom($repository->getUrl()) as $name) {
+            $packages[$name] = $catalogue->versions($name);
+        }
+
+        return $this->render('views/view.html.twig', [
+            'repository' => $repository,
+            'packages' => $packages,
+            'builtAt' => $catalogue->builtAt(),
+        ]);
     }
 
     #[Route('/admin/edit/{repository}', name: 'repository_edit', requirements: ['repository' => '[a-zA-Z0-9_-]+'], methods: ['GET', 'POST'])]

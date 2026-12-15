@@ -1,9 +1,8 @@
 <?php
 
-namespace Playbloom\Plugin\Mcp;
+namespace Playbloom\Service;
 
 use Composer\MetadataMinifier\MetadataMinifier;
-use Playbloom\Service\Manager;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
@@ -79,6 +78,16 @@ final class Catalogue
         }
 
         return $packages;
+    }
+
+    /**
+     * When the last build wrote packages.json, or null before the first build.
+     */
+    public function builtAt(): ?\DateTimeImmutable
+    {
+        $time = @filemtime($this->dir() . '/packages.json');
+
+        return false === $time ? null : new \DateTimeImmutable('@' . $time);
     }
 
     private function dir(): string

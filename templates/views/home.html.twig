@@ -43,7 +43,7 @@
             {% for repository in repositories %}
               {% set tail = repository.url|split('/')|last %}
               <tr data-filter-text="{{ repository.url|lower }} {{ repository.type }}">
-                <td><a class="url" href="{{ path('repository_edit', {'repository': repository.id}) }}">{{ repository.url|slice(0, repository.url|length - tail|length)|e|replace({'/': '/<wbr>', ':': ':<wbr>'})|raw }}<b>{{ tail }}</b></a></td>
+                <td><a class="url" href="{{ path('repository_view', {'repository': repository.id}) }}">{{ repository.url|slice(0, repository.url|length - tail|length)|e|replace({'/': '/<wbr>', ':': ':<wbr>'})|raw }}<b>{{ tail }}</b></a></td>
                 <td class="col-meta">{{ repository.type }}</td>
                 <td class="col-meta col-hide-sm">{{ repository.installationSource }}</td>
                 <td class="col-end"><a href="{{ path('repository_edit', {'repository': repository.id}) }}">Edit<span class="visually-hidden"> {{ repository.url }}</span></a></td>

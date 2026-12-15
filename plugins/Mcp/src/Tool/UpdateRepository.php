@@ -8,7 +8,7 @@ use Mcp\Exception\ToolCallException;
 use Mcp\Schema\ToolAnnotations;
 use Playbloom\Model\Repository;
 use Playbloom\Plugin\Mcp\Access;
-use Playbloom\Plugin\Mcp\Catalogue;
+use Playbloom\Service\Catalogue;
 use Playbloom\Plugin\Mcp\RemovalGuard;
 use Playbloom\Plugin\Mcp\RepositoryFinder;
 use Playbloom\Service\LogRedactor;

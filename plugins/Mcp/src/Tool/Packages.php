@@ -5,7 +5,7 @@ namespace Playbloom\Plugin\Mcp\Tool;
 use Mcp\Capability\Attribute\McpTool;
 use Mcp\Capability\Attribute\Schema;
 use Mcp\Schema\ToolAnnotations;
-use Playbloom\Plugin\Mcp\Catalogue;
+use Playbloom\Service\Catalogue;
 
 /**
  * The packages the last build published, with their versions.
