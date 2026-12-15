@@ -24,7 +24,7 @@
   {% if builtAt and packages is empty %}
     <div class="empty">
       <h2>No packages from this repository</h2>
-      <p>No version in the last build has this URL as its source. The repository may not have been built since it was added, its build may have failed, or Satis may have recorded a different source URL for it.</p>
+      <p>No version in the last build was read from this repository. It may not have been built since it was added, its build may have failed, or none of its packages is in the configuration’s <span class="mono">require</span> list.</p>
       <div class="actions">
         <a class="btn" href="{{ path('satis_build') }}">Build log</a>
       </div>

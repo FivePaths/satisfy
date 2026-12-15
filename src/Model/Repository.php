@@ -35,6 +35,25 @@ class Repository implements RepositoryInterface
     }
 
     /**
+     * A repository URL's identity, "host/path" in lower case, without scheme,
+     * credentials, port, .git or a trailing slash, so that the HTTPS and SSH
+     * forms of one repository compare equal. Null for a URL of neither form,
+     * such as a local path.
+     */
+    public static function urlKey(string $url): ?string
+    {
+        $url = trim($url);
+        if (preg_match('#^(?:https?|ssh|git)://(?:[^@/]+@)?([^/:]+)(?::\d+)?/(.+)$#i', $url, $matches)
+            || preg_match('#^[^@/:]+@([^:/]+):(.+)$#', $url, $matches)) {
+            $path = trim((string) preg_replace('#(?:\.git)?/*$#i', '', $matches[2]), '/');
+
+            return '' === $path ? null : strtolower($matches[1] . '/' . $path);
+        }
+
+        return null;
+    }
+
+    /**
      * Get identifier
      */
     public function getId(): string

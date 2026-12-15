@@ -129,17 +129,19 @@ class RepositoryControllerTest extends WebTestCase
 
     /**
      * The view page lists each package the last build published from the
-     * repository's URL, with its versions.
+     * repository, with its versions. satis.json gives the HTTPS URL; Satis
+     * records the SSH one its driver read.
      */
     public function testViewListsTheVersionsBuiltFromTheRepository(): void
     {
-        $url = 'git@github.com:acme/app.git';
+        $url = 'https://github.com/Acme/app.git';
+        $source = 'git@github.com:acme/app.git';
         $output = sys_get_temp_dir() . '/satisfy-view-' . bin2hex(random_bytes(4));
         mkdir($output . '/p2/acme', 0777, true);
         file_put_contents($output . '/packages.json', (string) json_encode(['packages' => [], 'available-packages' => ['acme/app', 'acme/other']]));
         file_put_contents($output . '/p2/acme/app.json', (string) json_encode(['minified' => 'composer/2.0', 'packages' => ['acme/app' => [
-            ['name' => 'acme/app', 'version' => '1.1.0', 'time' => '2026-11-02T10:00:00+00:00', 'source' => ['type' => 'git', 'url' => $url, 'reference' => 'bbbbbbbbbbbbbbbb']],
-            ['version' => '1.0.0', 'source' => ['type' => 'git', 'url' => $url, 'reference' => 'aaaaaaaaaaaaaaaa']],
+            ['name' => 'acme/app', 'version' => '1.1.0', 'time' => '2026-11-02T10:00:00+00:00', 'source' => ['type' => 'git', 'url' => $source, 'reference' => 'bbbbbbbbbbbbbbbb']],
+            ['version' => '1.0.0', 'source' => ['type' => 'git', 'url' => $source, 'reference' => 'aaaaaaaaaaaaaaaa']],
         ]]]));
         file_put_contents($output . '/p2/acme/other.json', (string) json_encode(['packages' => ['acme/other' => [
             ['name' => 'acme/other', 'version' => '2.0.0', 'source' => ['type' => 'git', 'url' => 'git@github.com:acme/other.git', 'reference' => 'c']],
