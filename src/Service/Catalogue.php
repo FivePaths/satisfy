@@ -3,6 +3,7 @@
 namespace Playbloom\Service;
 
 use Composer\MetadataMinifier\MetadataMinifier;
+use Playbloom\Model\Repository;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
@@ -61,16 +62,20 @@ final class Catalogue
     }
 
     /**
-     * The packages whose versions were built from the repository at $url.
+     * The packages whose versions were built from the repository at $url, in
+     * any of its forms: Satis records the URL its driver read, which for
+     * GitLab and GitHub is the SSH form even when satis.json gives HTTPS.
      *
      * @return list<string>
      */
     public function packagesFrom(string $url): array
     {
+        $key = Repository::urlKey($url);
         $packages = [];
         foreach ($this->names() as $name) {
             foreach ($this->versions($name) as $version) {
-                if (($version['source']['url'] ?? null) === $url) {
+                $source = $version['source']['url'] ?? null;
+                if (is_string($source) && ($source === $url || (null !== $key && Repository::urlKey($source) === $key))) {
                     $packages[] = $name;
                     break;
                 }

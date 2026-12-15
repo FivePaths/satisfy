@@ -99,19 +99,10 @@ final class CatalogueEdit
     }
 
     /**
-     * A repository URL's identity, "host/path" in lower case, without scheme,
-     * credentials, .git or a trailing slash. GitLab routes paths case-insensitively.
+     * A repository URL's identity; see Repository::urlKey().
      */
     public static function projectKey(string $url): ?string
     {
-        $url = trim($url);
-        if (preg_match('#^(?:https?|ssh|git)://(?:[^@/]+@)?([^/:]+)(?::\d+)?/(.+)$#i', $url, $matches)
-            || preg_match('#^[^@/:]+@([^:/]+):(.+)$#', $url, $matches)) {
-            $path = trim((string) preg_replace('#(?:\.git)?/*$#i', '', $matches[2]), '/');
-
-            return '' === $path ? null : strtolower($matches[1] . '/' . $path);
-        }
-
-        return null;
+        return Repository::urlKey($url);
     }
 }
